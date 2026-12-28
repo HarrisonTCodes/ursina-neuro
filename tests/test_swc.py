@@ -1,0 +1,52 @@
+import tempfile
+import unittest
+from os import path
+
+from ursina import Vec3
+
+from ursina_neuro.swc import Morphology, NodeType
+
+ASSETS_DIR = path.join(path.dirname(__file__), "..", "assets")
+
+
+class TestFromSwc(unittest.TestCase):
+    def parse(self, content: str) -> Morphology:
+        with tempfile.TemporaryDirectory() as directory:
+            filepath = path.join(directory, "cell.swc")
+            with open(filepath, "w") as file:
+                file.write(content)
+            return Morphology.from_swc(filepath)
+
+    def test_real_cell(self):
+        morphology = Morphology.from_swc(
+            path.join(ASSETS_DIR, "021804-3_ddaC-4-cd8_ch00.swc")
+        )
+        nodes = morphology.nodes.values()
+        child_counts = [len(ids) for ids in morphology.children.values()]
+
+        self.assertEqual(len(nodes), 1426)
+        self.assertEqual(sum(node.type == NodeType.SOMA for node in nodes), 3)
+        self.assertEqual(sum(node.type == NodeType.DENDRITE for node in nodes), 1423)
+        self.assertEqual(sum(node.parent_id is None for node in nodes), 1)
+        self.assertEqual(sum(count > 1 for count in child_counts), 97)
+        self.assertEqual(sum(count == 0 for count in child_counts), 101)
+
+    def test_child_listed_before_parent(self):
+        morphology = self.parse("# comment\n7 3 1 2 3 0.5 2\n\n2 1 0 0 0 4 -1\n")
+
+        self.assertEqual(morphology.children, {7: [], 2: [7]})
+        self.assertEqual(morphology.nodes[7].position, Vec3(1, 2, 3))
+        self.assertEqual(morphology.nodes[7].radius, 0.5)
+        self.assertIsNone(morphology.nodes[2].parent_id)
+
+    def test_invalid_files(self):
+        cases = {
+            "no nodes": "# only a comment\n",
+            "malformed": "1 1 0 0 0\n",
+            "duplicate": "1 1 0 0 0 1 -1\n1 3 1 0 0 1 -1\n",
+            "missing parent": "1 1 0 0 0 1 99\n",
+        }
+        for message, content in cases.items():
+            with self.subTest(message):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.parse(content)
