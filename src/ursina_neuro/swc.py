@@ -40,6 +40,20 @@ class Node:
     parent_id: int | None
 
 
+@dataclass(frozen=True, slots=True)
+class Soma:
+    """
+    The cell body (soma) of a skeleton, approximated as a sphere.
+
+    Attributes:
+        position: Coordinates of the center (typically in micrometres).
+        radius: Radius of the sphere (typically in micrometres).
+    """
+
+    position: Vec3
+    radius: float
+
+
 @dataclass
 class Skeleton:
     """
@@ -54,12 +68,21 @@ class Skeleton:
     children: dict[int, list[int]]
 
     @property
-    def has_soma(self) -> bool:
+    def soma(self) -> Soma | None:
         """
-        Whether any node is part of a soma.
+        Soma derived from the soma nodes (None if there are none).
         """
 
-        return any(node.type == NodeType.SOMA for node in self.nodes.values())
+        nodes = [node for node in self.nodes.values() if node.type == NodeType.SOMA]
+        if not nodes:
+            return None
+
+        center = sum((node.position for node in nodes), Vec3(0, 0, 0)) / len(nodes)
+        radius = max(
+            sum((node.position - center).length() for node in nodes) / len(nodes),
+            max(node.radius for node in nodes),
+        )
+        return Soma(center, radius)
 
     @classmethod
     def from_swc(cls, filepath: str | PathLike[str]) -> "Skeleton":

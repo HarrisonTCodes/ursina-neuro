@@ -4,7 +4,7 @@ from os import path
 
 from ursina import Vec3
 
-from ursina_neuro.swc import NodeType, Skeleton
+from ursina_neuro.swc import Node, NodeType, Skeleton
 
 ASSETS_DIR = path.join(path.dirname(__file__), "..", "assets")
 
@@ -40,10 +40,6 @@ class TestFromSwc(unittest.TestCase):
         self.assertEqual(skeleton.nodes[7].radius, 0.5)
         self.assertIsNone(skeleton.nodes[2].parent_id)
 
-    def test_has_soma(self):
-        self.assertTrue(self.parse("1 1 0 0 0 1 -1\n").has_soma)
-        self.assertFalse(self.parse("1 3 0 0 0 1 -1\n").has_soma)
-
     def test_invalid_files(self):
         cases = {
             "no nodes": "# only a comment\n",
@@ -55,3 +51,45 @@ class TestFromSwc(unittest.TestCase):
             with self.subTest(message):
                 with self.assertRaisesRegex(ValueError, message):
                     self.parse(content)
+
+
+class TestSoma(unittest.TestCase):
+    def assert_soma(self, nodes: list[Node], position: Vec3, radius: float):
+        soma = Skeleton({node.id: node for node in nodes}, {}).soma
+
+        self.assertAlmostEqual((soma.position - position).length(), 0, places=3)
+        self.assertAlmostEqual(soma.radius, radius, places=3)
+
+    def test_three_point_uses_center(self):
+        nodes = [
+            Node(1, NodeType.SOMA, Vec3(10, 20, 30), 5, None),
+            Node(2, NodeType.SOMA, Vec3(10, 25, 30), 5, 1),
+            Node(3, NodeType.SOMA, Vec3(10, 15, 30), 5, 1),
+        ]
+
+        self.assert_soma(nodes, Vec3(10, 20, 30), 5)
+
+    def test_chain_uses_average(self):
+        nodes = [
+            Node(1, NodeType.SOMA, Vec3(0, 0, 0), 3, None),
+            Node(2, NodeType.SOMA, Vec3(0, 3, 0), 4, 1),
+            Node(3, NodeType.SOMA, Vec3(0, 6, 0), 3, 2),
+            Node(4, NodeType.DENDRITE, Vec3(0, 99, 0), 8, 3),
+        ]
+
+        self.assert_soma(nodes, Vec3(0, 3, 0), 4)
+
+    def test_contour_uses_average_distance(self):
+        nodes = [
+            Node(1, NodeType.SOMA, Vec3(15, 10, 0), 0.1, None),
+            Node(2, NodeType.SOMA, Vec3(10, 15, 0), 0.1, 1),
+            Node(3, NodeType.SOMA, Vec3(5, 10, 0), 0.1, 2),
+            Node(4, NodeType.SOMA, Vec3(10, 5, 0), 0.1, 3),
+        ]
+
+        self.assert_soma(nodes, Vec3(10, 10, 0), 5)
+
+    def test_no_soma(self):
+        node = Node(1, NodeType.DENDRITE, Vec3(0, 0, 0), 1, None)
+
+        self.assertIsNone(Skeleton({1: node}, {1: []}).soma)

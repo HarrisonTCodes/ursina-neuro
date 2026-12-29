@@ -51,8 +51,9 @@ class Morphology:
         self.entities.append(self.branches_entity)
 
         self.soma_entity = None
-        if self.skeleton.has_soma:
+        soma = self.skeleton.soma
+        if soma is not None:
             self.soma_entity = SomaEntity(
-                self.skeleton, soma_resolution, type_color_map, *args, **kwargs
+                soma, soma_resolution, type_color_map, *args, **kwargs
             )
             self.entities.append(self.soma_entity)
