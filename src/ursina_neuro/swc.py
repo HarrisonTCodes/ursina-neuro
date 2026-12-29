@@ -15,6 +15,9 @@ class NodeType(IntEnum):
     AXON = 2
     DENDRITE = 3
     APICAL_DENDRITE = 4
+    CUSTOM = 5
+    UNSPECIFIED_NEURITE = 6
+    GLIAL_PROCESS = 7
 
 
 @dataclass(frozen=True, slots=True)
