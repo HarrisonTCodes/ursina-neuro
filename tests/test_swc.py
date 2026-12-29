@@ -18,18 +18,19 @@ class TestFromSwc(unittest.TestCase):
             return Skeleton.from_swc(filepath)
 
     def test_real_cell(self):
-        skeleton = Skeleton.from_swc(
-            path.join(ASSETS_DIR, "021804-3_ddaC-4-cd8_ch00.swc")
-        )
+        skeleton = Skeleton.from_swc(path.join(ASSETS_DIR, "cnic_001.swc"))
         nodes = skeleton.nodes.values()
         child_counts = [len(ids) for ids in skeleton.children.values()]
 
-        self.assertEqual(len(nodes), 1426)
+        self.assertEqual(len(nodes), 1274)
         self.assertEqual(sum(node.type == NodeType.SOMA for node in nodes), 3)
-        self.assertEqual(sum(node.type == NodeType.DENDRITE for node in nodes), 1423)
+        self.assertEqual(sum(node.type == NodeType.DENDRITE for node in nodes), 844)
+        self.assertEqual(
+            sum(node.type == NodeType.APICAL_DENDRITE for node in nodes), 427
+        )
         self.assertEqual(sum(node.parent_id is None for node in nodes), 1)
-        self.assertEqual(sum(count > 1 for count in child_counts), 97)
-        self.assertEqual(sum(count == 0 for count in child_counts), 101)
+        self.assertEqual(sum(count > 1 for count in child_counts), 47)
+        self.assertEqual(sum(count == 0 for count in child_counts), 54)
 
     def test_child_listed_before_parent(self):
         skeleton = self.parse("# comment\n7 3 1 2 3 0.5 2\n\n2 1 0 0 0 4 -1\n")

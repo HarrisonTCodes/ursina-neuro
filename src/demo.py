@@ -11,7 +11,7 @@ def main():
     scene.clearFog()
 
     base_dir = path.dirname(__file__)
-    morphology = Morphology(path.join(base_dir, "..", "assets", "Bub_5-19_c1_V2.swc"))
+    morphology = Morphology(path.join(base_dir, "..", "assets", "cnic_001.swc"))
 
     bounds = morphology.branches_entity.model_bounds
     editor_camera = EditorCamera(position=bounds.center)
