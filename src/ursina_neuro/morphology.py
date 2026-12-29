@@ -4,7 +4,7 @@ from ursina import Color
 
 from ursina_neuro.branches import BranchesEntity
 from ursina_neuro.soma import SomaEntity
-from ursina_neuro.swc import NodeType, Skeleton
+from ursina_neuro.swc import Skeleton
 
 
 class Morphology:
@@ -51,7 +51,7 @@ class Morphology:
         self.entities.append(self.branches_entity)
 
         self.soma_entity = None
-        if any(node.type == NodeType.SOMA for node in self.skeleton.nodes.values()):
+        if self.skeleton.has_soma:
             self.soma_entity = SomaEntity(
                 self.skeleton, soma_resolution, type_color_map, *args, **kwargs
             )

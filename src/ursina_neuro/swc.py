@@ -53,6 +53,14 @@ class Skeleton:
     nodes: dict[int, Node]
     children: dict[int, list[int]]
 
+    @property
+    def has_soma(self) -> bool:
+        """
+        Whether any node is part of a soma.
+        """
+
+        return any(node.type == NodeType.SOMA for node in self.nodes.values())
+
     @classmethod
     def from_swc(cls, filepath: str | PathLike[str]) -> "Skeleton":
         """
