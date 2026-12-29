@@ -5,6 +5,7 @@ description = "A Python package for rendering neural cell morphologies of SWC fo
 authors = [{ name = "HarrisonTCodes" }]
 requires-python = ">=3.12, <3.14"
 readme = "README.md"
+license = { file = "LICENSE" }
 dependencies = [
     "ursina (>=7.0.0,<9.0.0)",
 ]

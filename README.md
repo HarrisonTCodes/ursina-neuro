@@ -5,6 +5,7 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 ![Code-quality CI](https://github.com/HarrisonTCodes/ursina-neuro/actions/workflows/code-quality.yaml/badge.svg)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://pre-commit.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A Python package for rendering neural cell morphologies (neurons and glia) in 3D using [Ursina](https://www.ursinaengine.org/).
 
