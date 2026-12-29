@@ -27,14 +27,25 @@ class TestSomaEntity(unittest.TestCase):
 
         self.assert_soma(SomaEntity(skeleton), Vec3(10, 20, 30), 5)
 
-    def test_widest_soma_node_used(self):
+    def test_chain_soma_uses_average(self):
         skeleton = make_skeleton(
-            Node(1, NodeType.SOMA, Vec3(0, 0, 0), 1, None),
-            Node(2, NodeType.SOMA, Vec3(0, 5, 0), 4, 1),
-            Node(3, NodeType.DENDRITE, Vec3(0, 9, 0), 8, 2),
+            Node(1, NodeType.SOMA, Vec3(0, 0, 0), 3, None),
+            Node(2, NodeType.SOMA, Vec3(0, 3, 0), 4, 1),
+            Node(3, NodeType.SOMA, Vec3(0, 6, 0), 3, 2),
+            Node(4, NodeType.DENDRITE, Vec3(0, 99, 0), 8, 3),
         )
 
-        self.assert_soma(SomaEntity(skeleton), Vec3(0, 5, 0), 4)
+        self.assert_soma(SomaEntity(skeleton), Vec3(0, 3, 0), 4)
+
+    def test_contour_soma_uses_average_distance(self):
+        skeleton = make_skeleton(
+            Node(1, NodeType.SOMA, Vec3(15, 10, 0), 0.1, None),
+            Node(2, NodeType.SOMA, Vec3(10, 15, 0), 0.1, 1),
+            Node(3, NodeType.SOMA, Vec3(5, 10, 0), 0.1, 2),
+            Node(4, NodeType.SOMA, Vec3(10, 5, 0), 0.1, 3),
+        )
+
+        self.assert_soma(SomaEntity(skeleton), Vec3(10, 10, 0), 5)
 
     def test_color(self):
         skeleton = make_skeleton(Node(1, NodeType.SOMA, Vec3(0, 0, 0), 1, None))

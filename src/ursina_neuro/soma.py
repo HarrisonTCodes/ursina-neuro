@@ -1,4 +1,4 @@
-from ursina import Circle, Color, Entity
+from ursina import Circle, Color, Entity, Vec3
 
 from ursina_neuro.branches import NODE_TYPE_COLORS
 from ursina_neuro.swc import NodeType, Skeleton
@@ -36,12 +36,16 @@ class SomaEntity(Entity):
         if not soma_nodes:
             raise ValueError("Skeleton has no soma")
 
-        # Widest node represents the soma (first, ie the centre, if equal)
-        soma = max(soma_nodes, key=lambda node: node.radius)
+        count = len(soma_nodes)
+        center = sum((node.position for node in soma_nodes), Vec3(0, 0, 0)) / count
+        radius = max(
+            sum((node.position - center).length() for node in soma_nodes) / count,
+            max(node.radius for node in soma_nodes),
+        )
 
         super().__init__(
-            model=Circle(resolution=resolution, radius=soma.radius),
-            origin=-soma.position,
+            model=Circle(resolution=resolution, radius=radius),
+            origin=-center,
             color=type_color_map.get(NodeType.SOMA, NODE_TYPE_COLORS[NodeType.SOMA]),
             *args,
             **kwargs,
