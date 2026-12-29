@@ -9,6 +9,8 @@
 
 A Python package for rendering neural cell morphologies (neurons and glia) in 3D using [Ursina](https://www.ursinaengine.org/).
 
+See also [Ursina Proteins](https://github.com/HarrisonTCodes/ursina-proteins), a sister package for rendering protein structures and official Ursina sample project.
+
 ![Example morphologies](./assets/example.png)
 
 ## Installation
