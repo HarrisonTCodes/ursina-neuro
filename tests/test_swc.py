@@ -4,25 +4,25 @@ from os import path
 
 from ursina import Vec3
 
-from ursina_neuro.swc import Morphology, NodeType
+from ursina_neuro.swc import NodeType, Skeleton
 
 ASSETS_DIR = path.join(path.dirname(__file__), "..", "assets")
 
 
 class TestFromSwc(unittest.TestCase):
-    def parse(self, content: str) -> Morphology:
+    def parse(self, content: str) -> Skeleton:
         with tempfile.TemporaryDirectory() as directory:
             filepath = path.join(directory, "cell.swc")
             with open(filepath, "w") as file:
                 file.write(content)
-            return Morphology.from_swc(filepath)
+            return Skeleton.from_swc(filepath)
 
     def test_real_cell(self):
-        morphology = Morphology.from_swc(
+        skeleton = Skeleton.from_swc(
             path.join(ASSETS_DIR, "021804-3_ddaC-4-cd8_ch00.swc")
         )
-        nodes = morphology.nodes.values()
-        child_counts = [len(ids) for ids in morphology.children.values()]
+        nodes = skeleton.nodes.values()
+        child_counts = [len(ids) for ids in skeleton.children.values()]
 
         self.assertEqual(len(nodes), 1426)
         self.assertEqual(sum(node.type == NodeType.SOMA for node in nodes), 3)
@@ -32,12 +32,12 @@ class TestFromSwc(unittest.TestCase):
         self.assertEqual(sum(count == 0 for count in child_counts), 101)
 
     def test_child_listed_before_parent(self):
-        morphology = self.parse("# comment\n7 3 1 2 3 0.5 2\n\n2 1 0 0 0 4 -1\n")
+        skeleton = self.parse("# comment\n7 3 1 2 3 0.5 2\n\n2 1 0 0 0 4 -1\n")
 
-        self.assertEqual(morphology.children, {7: [], 2: [7]})
-        self.assertEqual(morphology.nodes[7].position, Vec3(1, 2, 3))
-        self.assertEqual(morphology.nodes[7].radius, 0.5)
-        self.assertIsNone(morphology.nodes[2].parent_id)
+        self.assertEqual(skeleton.children, {7: [], 2: [7]})
+        self.assertEqual(skeleton.nodes[7].position, Vec3(1, 2, 3))
+        self.assertEqual(skeleton.nodes[7].radius, 0.5)
+        self.assertIsNone(skeleton.nodes[2].parent_id)
 
     def test_invalid_files(self):
         cases = {

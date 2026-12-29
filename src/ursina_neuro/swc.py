@@ -23,7 +23,7 @@ class NodeType(IntEnum):
 @dataclass(frozen=True, slots=True)
 class Node:
     """
-    A single traced point of a morphology.
+    A single traced point of a skeleton.
 
     Attributes:
         id: File-unique identifier of the node.
@@ -41,7 +41,7 @@ class Node:
 
 
 @dataclass
-class Morphology:
+class Skeleton:
     """
     The traced shape of a neural cell, as one or more trees of nodes.
 
@@ -54,15 +54,15 @@ class Morphology:
     children: dict[int, list[int]]
 
     @classmethod
-    def from_swc(cls, filepath: str | PathLike[str]) -> "Morphology":
+    def from_swc(cls, filepath: str | PathLike[str]) -> "Skeleton":
         """
-        Parse a morphology from an SWC file.
+        Parse a skeleton from an SWC file.
 
         Args:
             filepath: Path to the SWC file.
 
         Returns:
-            The parsed morphology.
+            The parsed skeleton.
         """
 
         # Parse out nodes

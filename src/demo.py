@@ -2,8 +2,7 @@ from os import path
 
 from ursina import EditorCamera, Ursina, scene
 
-from ursina_neuro.morphology import MorphologyEntity
-from ursina_neuro.swc import Morphology
+from ursina_neuro.morphology import Morphology
 
 
 def main():
@@ -12,13 +11,11 @@ def main():
     scene.clearFog()
 
     base_dir = path.dirname(__file__)
-    morphology = Morphology.from_swc(
-        path.join(base_dir, "..", "assets", "cnic_001.swc")
-    )
-    entity = MorphologyEntity(morphology)
+    morphology = Morphology(path.join(base_dir, "..", "assets", "Bub_5-19_c1_V2.swc"))
 
-    editor_camera = EditorCamera(position=entity.model_bounds.center)
-    editor_camera.target_z = -2 * max(entity.model_bounds.size)
+    bounds = morphology.branches_entity.model_bounds
+    editor_camera = EditorCamera(position=bounds.center)
+    editor_camera.target_z = -2 * max(bounds.size)
 
     app.run()
 

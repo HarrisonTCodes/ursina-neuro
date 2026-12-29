@@ -1,65 +1,58 @@
-from ursina import Color, Entity, Mesh, color
+from os import PathLike
 
-from ursina_neuro.swc import Morphology, NodeType
+from ursina import Color
 
-NODE_TYPE_COLORS = {
-    NodeType.SOMA: color.rgb(1, 0, 0),
-    NodeType.AXON: color.rgb(0.7, 0.7, 0.7),
-    NodeType.DENDRITE: color.rgb(0, 1, 0),
-    NodeType.APICAL_DENDRITE: color.rgb(1, 0, 1),
-    NodeType.UNSPECIFIED_NEURITE: color.rgb(1, 0.6, 0.7),
-    NodeType.GLIAL_PROCESS: color.rgb(0.2, 0.4, 1),
-}
+from ursina_neuro.branches import BranchesEntity
+from ursina_neuro.soma import SomaEntity
+from ursina_neuro.swc import NodeType, Skeleton
 
 
-class MorphologyEntity(Entity):
+class Morphology:
     """
-    Morphology as a 3D mesh and Ursina entity.
+    A class to represent the morphology of a neural cell and render it as Ursina entities.
+
+    Attributes:
+        skeleton: The parsed skeleton.
+        branches_entity: Entity representing the branches.
+        soma_entity: Entity representing the soma (None if there is no soma).
+        entities: List of all structural entities (branches, soma if present).
     """
 
     def __init__(
         self,
-        morphology: Morphology,
+        swc_filepath: str | PathLike[str],
         thickness: float = 2,
+        soma_resolution: int = 32,
         type_color_map: dict[int, Color] = None,
         *args,
         **kwargs,
     ):
         """
-        Create an entity to visualise a morphology.
+        Parse an SWC file and create visualisation entities.
 
         Args:
-            morphology: Morphology to visualise.
-            thickness: Thickness of the lines.
+            swc_filepath: Path to the SWC file.
+            thickness: Thickness of the lines (default: 2).
+            soma_resolution: Number of vertices in the soma circle (default: 32).
             type_color_map: Color mapping for node types (default: None).
-            *args: Arguments passed to constructor for the entity.
-            **kwargs: Keyword arguments passed to constructor for the entity.
+            *args: Arguments passed to constructor for each entity.
+            **kwargs: Keyword arguments passed to constructor for each entity.
         """
 
-        if thickness <= 0:
-            raise ValueError("Thickness must be positive")
+        # Parse skeleton
+        self.skeleton = Skeleton.from_swc(swc_filepath)
 
-        type_color_map = type_color_map or dict()
+        # Create entities
+        self.entities = []
 
-        nodes = morphology.nodes.values()
-        verts = [node.position for node in nodes]
-        colors = [
-            type_color_map.get(node.type, NODE_TYPE_COLORS.get(node.type, color.white))
-            for node in nodes
-        ]
-
-        vert_indices = {node.id: index for index, node in enumerate(nodes)}
-        lines = [
-            (vert_indices[node.parent_id], vert_indices[node.id])
-            for node in nodes
-            if node.parent_id is not None
-        ]
-
-        mesh = Mesh(
-            mode="line",
-            vertices=verts,
-            triangles=lines,
-            colors=colors,
-            thickness=thickness,
+        self.branches_entity = BranchesEntity(
+            self.skeleton, thickness, type_color_map, *args, **kwargs
         )
-        super().__init__(model=mesh, *args, **kwargs)
+        self.entities.append(self.branches_entity)
+
+        self.soma_entity = None
+        if any(node.type == NodeType.SOMA for node in self.skeleton.nodes.values()):
+            self.soma_entity = SomaEntity(
+                self.skeleton, soma_resolution, type_color_map, *args, **kwargs
+            )
+            self.entities.append(self.soma_entity)
