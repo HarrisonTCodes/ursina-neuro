@@ -40,6 +40,10 @@ class TestFromSwc(unittest.TestCase):
         self.assertEqual(skeleton.nodes[7].radius, 0.5)
         self.assertIsNone(skeleton.nodes[2].parent_id)
 
+    def test_has_soma(self):
+        self.assertTrue(self.parse("1 1 0 0 0 1 -1\n").has_soma)
+        self.assertFalse(self.parse("1 3 0 0 0 1 -1\n").has_soma)
+
     def test_invalid_files(self):
         cases = {
             "no nodes": "# only a comment\n",
