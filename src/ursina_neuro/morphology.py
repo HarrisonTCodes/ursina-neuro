@@ -21,7 +21,7 @@ class Morphology:
     def __init__(
         self,
         swc_filepath: str | PathLike[str],
-        thickness: float = 2,
+        branches_thickness: float = 2,
         soma_resolution: int = 32,
         type_color_map: dict[int, Color] = None,
         *args,
@@ -32,7 +32,7 @@ class Morphology:
 
         Args:
             swc_filepath: Path to the SWC file.
-            thickness: Thickness of the lines (default: 2).
+            branches_thickness: Thickness of the branch lines (default: 2).
             soma_resolution: Number of vertices in the soma circle (default: 32).
             type_color_map: Color mapping for node types (default: None).
             *args: Arguments passed to constructor for each entity.
@@ -46,7 +46,7 @@ class Morphology:
         self.entities = []
 
         self.branches_entity = BranchesEntity(
-            self.skeleton, thickness, type_color_map, *args, **kwargs
+            self.skeleton, branches_thickness, type_color_map, *args, **kwargs
         )
         self.entities.append(self.branches_entity)
 
